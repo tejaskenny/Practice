@@ -1,0 +1,19 @@
+#Error Handling
+#Run a task that continues execution even if it fails, and log the error message.
+
+- tasks:
+    - name: task continue even if error 
+      shell : echo "helllo"
+      status: SUCCESSFULL
+
+
+#################################### ACTUAL ANS #####################
+
+- tasks:
+    - name: error handeling
+      shell: echo "/trerterterter"
+      register: shell_output
+      ignore_errors:  yes
+    - name: run if error in previous task
+      shell: echo "error found {{ shell_output.stderr }}"
+      when: shell_output.failed

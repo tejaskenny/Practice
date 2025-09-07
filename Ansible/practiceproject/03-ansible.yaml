@@ -1,0 +1,39 @@
+#Use of register and when
+#Create a playbook that checks if /etc/passwd contains the user tomcat. If yes, print a message, else #create the user.
+
+
+
+
+
+############################# MY WORK ######################################
+-	tasks:
+		-	name: check username present in /etc/passwd
+			shell: cat /etc/passwd | grep -o tomcat
+			register: user_name
+
+		-	name : Create user if not exist
+			ansible.builtin.user:
+				name: tomcat
+				shell: /bin/bash
+				status: present
+			when: user_name.stdout == 'tomcat'
+		-	name: Print user presen
+			ansible.builtin.shell: echo "User {{ user_name }} present"
+
+
+######################### ACTUAL ANS ######################################
+
+-	tasks:
+		-	name: check username present
+			shell: cat /etc/passwd | grep -o tomcat | true
+			register: user_name
+		-	name: Create user is not exist
+			ansible.builtin.user:
+				name: tomcat
+				shell: /bin/bash
+				state: present
+			when: user_name.stdout | length == 0
+		-	name: Print the user
+			debug:
+				msg: "User {{ user_name.stdout }} present"
+			when:  user_name.stdout | length > 0

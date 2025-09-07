@@ -1,0 +1,35 @@
+#Delegation
+#Create a playbook that updates code on app servers but runs DB schema migrations on the DB server using delegate_to.
+
+
+- tasks:
+    - name: update code
+      copy:
+        src: /tmp/code
+        dest: /var/www/html
+
+    - name: execute db scehem
+      copy:
+        src: /tmp/tes.sql
+        dest: /var/mysql
+        delegate_on: mysqlserver
+
+#############################################################
+---
+- name: Update application code and run DB migrations
+  hosts: app_servers
+  become: true
+  vars:
+    db_host: db.example.com
+
+  tasks:
+    - name: Update application code on app servers
+      git:
+        repo: 'https://github.com/example/app.git'
+        dest: /var/www/app
+        version: main
+
+    - name: Run database schema migration on DB server
+      shell: python3 /var/www/app/manage.py migrate
+      delegate_to: "{{ db_host }}"
+      run_once: true

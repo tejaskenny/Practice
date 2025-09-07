@@ -1,0 +1,7 @@
+#Facts & Filters
+#Write a task to print the OS version of all managed hosts using gathered facts, but only for Ubuntu servers.
+
+- tasks:
+    - name: print os version
+      shell: echo "OS version  of {{ inventory_hostname }} is {{ ansible_facts['distribution_version'] }}"
+      when:  ansible_facts['distribution'] == "Ubuntu"

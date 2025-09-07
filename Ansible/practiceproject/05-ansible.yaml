@@ -1,0 +1,20 @@
+#Dynamic Inventory
+#Configure a dynamic inventory for AWS to fetch EC2 instances with tag Environment=Dev and run a task only on them.
+
+
+ ## inventory file 
+
+ plugins: aws_ec2
+ regions:
+  - us-east-1
+filters:
+  "tag:Environment": "Dev"
+hostnames:
+  - public-ip-address
+
+
+###################### playbook
+
+- tasks:
+    - name: check  ping
+      ping:

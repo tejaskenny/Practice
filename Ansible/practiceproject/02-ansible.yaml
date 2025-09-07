@@ -1,0 +1,27 @@
+# Run a task to restart nginx only if the configuration file was modified.
+
+-	name:  Run a task to restart nginx only if the configuration file was modified
+	hosts: all
+	become: true
+
+########################################### My LOGIC ######################################
+	tasks:
+		-	name: check if file modified
+			shell: stat /etc/nginx/nginx.conf
+			register: FILE
+		-	name : restart nginx if modified
+			shell: nginx -r restart
+			when: FILE.stdout | length >0
+
+
+######################################### Actual ANS #######################################
+	tasks:
+		-	name: check if file is modified
+			stat:
+				path: /etc/nginx/nginx.conf
+			register: nginx_stat
+		-	name: restart nginx if  file is updated
+			service:
+				name: nginx
+				state: restarted
+			when: nginx_stat.stat.mtime is defined and nginx_stat.mtime > (ansible_date_time.epoch| init - 60 )

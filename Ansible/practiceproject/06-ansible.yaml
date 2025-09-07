@@ -1,0 +1,32 @@
+#Handlers
+#Write a playbook where updating a template file triggers a handler to restart httpd.
+
+
+
+##################################### MY TASK ########################################
+- tasks:
+    - name: check if a file is updated
+      stat:
+        path: /etc/nginx/nginx.conf
+      register: stat_output
+
+    handler: 
+      service:
+        httpd:
+          stat: restarted
+      when: stat_output.stdout.stat.mtime > (ansible_date_time.epoch | init - 60)
+
+
+#################################### ACTUAL ANS  #####################################
+
+- tasks:
+    - name: chek if file i supdated from template
+      template:
+        src: "template/nginx.conf.j2"
+        dest: "/etc/nginx/nginx.conf"
+      notify: Restart httpd
+  handler:
+    - name: Restart httpd
+      service:
+        name: httpd
+        state: restarted

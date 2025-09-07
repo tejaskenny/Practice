@@ -1,0 +1,34 @@
+#Idempotency Check
+#Write a playbook that ensures a user deploy exists with /bin/bash shell.
+#
+#If the user already exists, nothing should change.
+#
+#If the user doesn’t exist, it should create it.
+
+
+###################################### MY ANS ###########################################
+-	name: creat user if not present
+	hosts: all
+	become: true
+	tasks:
+		-	name: check user exists
+			shell: cat /etc/passwd | grep -o deploy
+			register: USER
+
+		-	name: create user if not exists
+			shell: useradd deploy
+			register: USERADD
+			when: USER.stdout| length == 0
+		-	name: check if userhas bash shell
+			shell: cat /etc/passwd | grep deploy | grep -o bash|grep -v grep
+			register: VAR_output
+			when: USER.stdout| length > 0 || USERADD.stdout | length > 0
+
+######################################################################################
+
+##################################### ACTUAL ANS #####################################
+	tasks:
+		-	name: check user  is present create if not 
+			ansible.builtin.user:
+				name: deploy
+				shell: /bin/bash

@@ -1,0 +1,22 @@
+#Vault
+#Create a vault-encrypted file with a DB password, and use it inside a playbook to configure an application.
+
+
+
+
+
+# ansible-vault create vault.yml
+# Provide the data :  db_user: admin \n db_password: MySecretPassword123
+
+hosts:
+become:
+vars_file:
+  - vault.yaml
+
+tasks:
+  - name: use the data
+    debug:
+      msg: "DB user is {{ db_user }}"
+
+
+#running  file like ansible-playbook configure_app.yml --ask-vault-pass or  --vault-password-file ~/.vault_pass.txt

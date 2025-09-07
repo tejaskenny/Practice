@@ -1,0 +1,50 @@
+#Loops with Complex Variables
+#Install multiple packages (git, curl, tree) using a loop.
+
+
+
+################################ MY WORK ##############################
+- tasks:
+    - name: install packages
+      apt:
+        install:
+            {{ loop_name }}
+
+      loop: 
+        - git
+        - curl
+        - tree
+
+
+################################### ACTUAL ANS #######################
+- tasks:
+    - name: install packages 
+      apt:
+        name: "{{ item }}"
+        state: present
+
+
+################################ ADVANCE ANS ##########################
+hosts: all 
+become: true
+vars:
+  packages:
+    - git
+    - curl
+    - tree
+
+tasks:
+  - name: Install packages
+    apt:
+      name: "{{ item }}"
+      state: present
+      update_cache: yes
+    loop: "{{ packages }}"
+    when: ansible_facts["os_family"] == "Debian"
+
+  - name: install Packages rhel
+    yum:
+      name: "{{ item }}"
+      state: presnet
+    loop: "{{ packages }}"
+    when: ansible_facts["os_family"] == "RedHat"
